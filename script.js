@@ -64,3 +64,5 @@ document.addEventListener("DOMContentLoaded", () => {
 
   console.log("Skyuink is ready.");
 });
+
+console.log("Supabase connection setup:", typeof supabaseClient !== "undefined");
