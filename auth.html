@@ -1,0 +1,199 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign In | Skyuink</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    .auth-page {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 50px 20px;
+      background: #f5f5f5;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 430px;
+      background: #fff;
+      padding: 38px;
+      border-radius: 16px;
+      box-shadow: 0 8px 35px rgba(0,0,0,.06);
+    }
+    .auth-card h1 { margin-bottom: 8px; }
+    .auth-card p { color: #666; margin-bottom: 25px; }
+    .auth-tabs { display: flex; gap: 10px; margin-bottom: 25px; }
+    .auth-tabs button {
+      flex: 1;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fff;
+      cursor: pointer;
+    }
+    .auth-tabs button.active { background: #111; color: #fff; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-form label { display: block; margin: 15px 0 7px; font-weight: 600; }
+    .auth-form input {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font: inherit;
+    }
+    .auth-submit {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      background: #d71920;
+      color: #fff;
+      border: 0;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .auth-message { margin-top: 15px; font-size: 14px; }
+    .auth-message.error { color: #d71920; }
+    .auth-message.success { color: #16803c; }
+    .auth-links { text-align: center; margin-top: 20px; }
+    .auth-links a { color: #d71920; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <a href="index.html" class="logo">SKYUINK</a>
+    <a href="index.html">Back to Home</a>
+  </header>
+
+  <main class="auth-page">
+    <section class="auth-card">
+      <h1>Welcome to Skyuink</h1>
+      <p>Sign in or create your account to continue.</p>
+
+      <div class="auth-tabs">
+        <button id="loginTab" class="active" type="button">Sign In</button>
+        <button id="signupTab" type="button">Create Account</button>
+      </div>
+
+      <form id="loginForm" class="auth-form active">
+        <label for="loginEmail">Email address</label>
+        <input id="loginEmail" type="email" required placeholder="Enter your email">
+
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" type="password" required placeholder="Enter password">
+
+        <button class="auth-submit" type="submit">Sign In</button>
+      </form>
+
+      <form id="signupForm" class="auth-form">
+        <label for="signupName">Full name</label>
+        <input id="signupName" type="text" required placeholder="Enter your name">
+
+        <label for="signupEmail">Email address</label>
+        <input id="signupEmail" type="email" required placeholder="Enter your email">
+
+        <label for="signupPassword">Password</label>
+        <input id="signupPassword" type="password" minlength="8" required placeholder="At least 8 characters">
+
+        <button class="auth-submit" type="submit">Create Account</button>
+      </form>
+
+      <div id="authMessage" class="auth-message" aria-live="polite"></div>
+
+      <div class="auth-links">
+        <a href="#" id="forgotPassword">Forgot password?</a>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="supabase-config.js"></script>
+  <script>
+    const loginTab = document.getElementById("loginTab");
+    const signupTab = document.getElementById("signupTab");
+    const loginForm = document.getElementById("loginForm");
+    const signupForm = document.getElementById("signupForm");
+    const message = document.getElementById("authMessage");
+
+    function showMessage(text, type) {
+      message.textContent = text;
+      message.className = "auth-message " + type;
+    }
+
+    loginTab.onclick = () => {
+      loginTab.classList.add("active");
+      signupTab.classList.remove("active");
+      loginForm.classList.add("active");
+      signupForm.classList.remove("active");
+      showMessage("", "");
+    };
+
+    signupTab.onclick = () => {
+      signupTab.classList.add("active");
+      loginTab.classList.remove("active");
+      signupForm.classList.add("active");
+      loginForm.classList.remove("active");
+      showMessage("", "");
+    };
+
+    loginForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+      const password = document.getElementById("loginPassword").value;
+
+      const { error } = await supabaseClient.auth.signInWithPassword({
+        email, password
+      });
+
+      if (error) return showMessage(error.message, "error");
+
+      showMessage("Login successful! Redirecting...", "success");
+      window.location.href = "index.html";
+    };
+
+    signupForm.onsubmit = async (event) => {
+      event.preventDefault();
+      const name = document.getElementById("signupName").value;
+      const email = document.getElementById("signupEmail").value;
+      const password = document.getElementById("signupPassword").value;
+
+      const { data, error } = await supabaseClient.auth.signUp({
+        email,
+        password,
+        options: {
+          data: { full_name: name },
+          emailRedirectTo: "https://kiarakapoorstudio.github.io/skyuink/"
+        }
+      });
+
+      if (error) return showMessage(error.message, "error");
+
+      if (data.session) {
+        showMessage("Account created successfully!", "success");
+      } else {
+        showMessage("Check your email to confirm your account.", "success");
+      }
+    };
+
+    document.getElementById("forgotPassword").onclick = async (event) => {
+      event.preventDefault();
+      const email = document.getElementById("loginEmail").value;
+
+      if (!email) {
+        return showMessage("Enter your email address in the Sign In form first.", "error");
+      }
+
+      const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+        redirectTo: "https://kiarakapoorstudio.github.io/skyuink/"
+      });
+
+      if (error) return showMessage(error.message, "error");
+      showMessage("Password reset email requested. Check your inbox.", "success");
+    };
+  </script>
+</body>
+</html>
