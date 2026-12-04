@@ -66,3 +66,15 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 console.log("Supabase connection setup:", typeof supabaseClient !== "undefined");
+
+supabaseClient
+  .from("shops")
+  .select("id, name, slug")
+  .limit(1)
+  .then(({ data, error }) => {
+    if (error) {
+      console.error("Supabase database test failed:", error.message);
+    } else {
+      console.log("Supabase shops table connected:", data);
+    }
+  });
